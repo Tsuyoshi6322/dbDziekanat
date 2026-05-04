@@ -21,6 +21,9 @@ CREATE TABLE dbo.tblPerson (
         CHECK (nvcEmail LIKE '%@%.%')
 );
 
+CREATE NONCLUSTERED INDEX IX_tblPerson_LastName
+ON dbo.tblPerson (nvcLastName, nvcFirstName);
+
 
 CREATE TABLE dbo.tblPersonStudent (
     intStudentID        INT IDENTITY(1,1)   NOT NULL,   -- ID
@@ -54,6 +57,12 @@ CREATE TABLE dbo.tblPersonStudent (
         CHECK (nvcStudentEmail LIKE '%@%.%')
 );
 
+CREATE NONCLUSTERED INDEX IX_tblPersonStudent_FieldOfStudy
+ON dbo.tblPersonStudent (intFieldOfStudyID);
+
+CREATE NONCLUSTERED INDEX IX_tblPersonStudent_Group
+ON dbo.tblPersonStudent (intGroupID);
+
 
 CREATE TABLE dbo.tblPersonLecturer (
     intLecturerID       INT IDENTITY(1,1)   NOT NULL,   -- ID
@@ -81,6 +90,9 @@ CREATE TABLE dbo.tblPersonLecturer (
         CHECK (nvcLecturerEmail LIKE '%@%.%')
 );
 
+CREATE NONCLUSTERED INDEX IX_tblPersonLecturer_Faculty
+ON dbo.tblPersonLecturer (intFacultyID);
+
 -------------------------------------
 --
 --  Room/Equipment
@@ -98,6 +110,9 @@ CREATE TABLE dbo.tblRoom (
     CONSTRAINT CHK_tblRoom_Capacity CHECK       (intCapacity > 0)
 );
 
+CREATE NONCLUSTERED INDEX IX_tblRoom_Capacity
+ON dbo.tblRoom (intCapacity);
+
 
 CREATE TABLE dbo.tblEquipment (
     intEquipmentID          INT IDENTITY(1,1)   NOT NULL,   -- ID
@@ -112,6 +127,15 @@ CREATE TABLE dbo.tblEquipment (
     CONSTRAINT CHK_tblEquipment_Status 
         CHECK (nvcEquipmentStatus IN ('Active','Inactive','Broken','Maintenance'))
 );
+
+CREATE NONCLUSTERED INDEX IX_tblEquipment_Type
+ON dbo.tblEquipment (nvcEquipmentType);
+
+CREATE NONCLUSTERED INDEX IX_tblEquipment_Status
+ON dbo.tblEquipment (nvcEquipmentStatus);
+
+CREATE NONCLUSTERED INDEX IX_tblEquipment_Type_Status
+ON dbo.tblEquipment (nvcEquipmentType, nvcEquipmentStatus);
 
 
 CREATE TABLE dbo.tblRoomEquipment (
@@ -131,6 +155,9 @@ CREATE TABLE dbo.tblRoomEquipment (
         REFERENCES  dbo.tblEquipment(intEquipmentID)
         ON DELETE CASCADE
 );
+
+CREATE NONCLUSTERED INDEX IX_tblRoomEquipment_Equipment
+ON dbo.tblRoomEquipment (intEquipmentID, intRoomID);
 
 
 CREATE TABLE dbo.tblComputerModel (
@@ -161,6 +188,9 @@ CREATE TABLE dbo.tblComputer (
         REFERENCES  dbo.tblComputerModel(intModelID)
 );
 
+CREATE NONCLUSTERED INDEX IX_tblComputer_Model
+ON dbo.tblComputer (intModelID);
+
 
 CREATE TABLE dbo.tblComponent (
     intComponentID      INT IDENTITY(1,1)   NOT NULL,   -- ID Komponentu
@@ -171,6 +201,12 @@ CREATE TABLE dbo.tblComponent (
 
     CONSTRAINT PK_tblComponent PRIMARY KEY (intComponentID)
 );
+
+CREATE NONCLUSTERED INDEX IX_tblComponent_Type
+ON dbo.tblComponent (nvcComponentType);
+
+CREATE NONCLUSTERED INDEX IX_tblComponent_Name
+ON dbo.tblComponent (nvcComponentName);
 
 
 CREATE TABLE dbo.tblModelComponentDefault (
@@ -193,6 +229,9 @@ CREATE TABLE dbo.tblModelComponentDefault (
     CONSTRAINT CHK_tblModelComponentDefault_Qty CHECK (intQuantity > 0)
 );
 
+CREATE NONCLUSTERED INDEX IX_tblModelComponentDefault_Component
+ON dbo.tblModelComponentDefault (intComponentID, intModelID);
+
 
 CREATE TABLE dbo.tblComputerComponentOverride (
     intComputerID   INT     NOT NULL,   -- ID Egzemplarza
@@ -213,3 +252,6 @@ CREATE TABLE dbo.tblComputerComponentOverride (
 
     CONSTRAINT CHK_Override_Qty CHECK (intQuantity > 0)
 );
+
+CREATE NONCLUSTERED INDEX IX_tblComputerComponentOverride_Component
+ON dbo.tblComputerComponentOverride (intComponentID, intComputerID);
