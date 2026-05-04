@@ -1,5 +1,87 @@
 -------------------------------------
 --
+--  Faculty/FieldOfStudy
+--  Specialization/Group
+--
+-------------------------------------
+
+CREATE TABLE dbo.tblFaculty (
+    intFacultyID    INT IDENTITY(1,1)   NOT NULL, -- ID
+    nvcFacultyName  NVARCHAR(100)       NOT NULL, -- Nazwa działu
+
+    CONSTRAINT PK_tblFaculty        PRIMARY KEY (intFacultyID),
+    CONSTRAINT UQ_tblFaculty_Name   UNIQUE      (nvcFacultyName)
+);
+
+CREATE NONCLUSTERED INDEX IX_tblFaculty_Name
+ON dbo.tblFaculty (nvcFacultyName);
+
+
+CREATE TABLE dbo.tblFieldOfStudy (
+    intFieldOfStudyID   INT IDENTITY(1,1)   NOT NULL,   -- ID Kierunku
+    intFacultyID        INT                 NOT NULL,   -- ID Działu
+    nvcFieldOfStudyName NVARCHAR(100)       NOT NULL,   -- Nazwa kierunku
+
+    CONSTRAINT PK_tblFieldOfStudy PRIMARY KEY (intFieldOfStudyID),
+
+    CONSTRAINT FK_FieldOfStudy_Faculty 
+        FOREIGN KEY (intFacultyID) 
+        REFERENCES  dbo.tblFaculty(intFacultyID)
+        ON DELETE CASCADE,
+
+    CONSTRAINT UQ_FieldOfStudy_Name_Faculty 
+        UNIQUE (intFacultyID, nvcFieldOfStudyName)
+);
+
+CREATE NONCLUSTERED INDEX IX_tblFieldOfStudy_Faculty
+ON dbo.tblFieldOfStudy (intFacultyID);
+
+CREATE NONCLUSTERED INDEX IX_tblFieldOfStudy_Name
+ON dbo.tblFieldOfStudy (nvcFieldOfStudyName);
+
+
+CREATE TABLE dbo.tblSpecialization (
+    intSpecializationID     INT IDENTITY(1,1)   NOT NULL,   -- ID Specjalizacji
+    intFieldOfStudyID       INT                 NOT NULL,   -- ID Kierunku
+    nvcSpecializationName   NVARCHAR(100)       NOT NULL,   -- Nazwa specjalizacji
+
+    CONSTRAINT PK_tblSpecialization PRIMARY KEY (intSpecializationID),
+
+    CONSTRAINT FK_Specialization_FieldOfStudy 
+        FOREIGN KEY (intFieldOfStudyID) 
+        REFERENCES  dbo.tblFieldOfStudy(intFieldOfStudyID)
+        ON DELETE CASCADE,
+
+    CONSTRAINT UQ_Specialization_Name_Field 
+        UNIQUE (intFieldOfStudyID, nvcSpecializationName)
+);
+
+CREATE NONCLUSTERED INDEX IX_tblSpecialization_FieldOfStudy
+ON dbo.tblSpecialization (intFieldOfStudyID);
+
+
+CREATE TABLE dbo.tblGroup (
+    intGroupID          INT IDENTITY(1,1)   NOT NULL,   -- ID Grupy
+    intFieldOfStudyID   INT                 NOT NULL,   -- ID Kierunku
+    nvcGroupName        NVARCHAR(50)        NOT NULL,   -- Nazwa grupy
+
+    CONSTRAINT PK_tblGroup PRIMARY KEY (intGroupID),
+
+    CONSTRAINT FK_Group_FieldOfStudy 
+        FOREIGN KEY (intFieldOfStudyID) 
+        REFERENCES  dbo.tblFieldOfStudy(intFieldOfStudyID)
+        ON DELETE CASCADE,
+
+    CONSTRAINT UQ_Group_Name_Field 
+        UNIQUE (intFieldOfStudyID, nvcGroupName)
+);
+
+CREATE NONCLUSTERED INDEX IX_tblGroup_FieldOfStudy
+ON dbo.tblGroup (intFieldOfStudyID);
+
+GO
+-------------------------------------
+--
 --  Person/Student/Lecturer
 --
 -------------------------------------
@@ -93,6 +175,8 @@ CREATE TABLE dbo.tblPersonLecturer (
 CREATE NONCLUSTERED INDEX IX_tblPersonLecturer_Faculty
 ON dbo.tblPersonLecturer (intFacultyID);
 
+
+GO
 -------------------------------------
 --
 --  Room/Equipment
@@ -255,3 +339,5 @@ CREATE TABLE dbo.tblComputerComponentOverride (
 
 CREATE NONCLUSTERED INDEX IX_tblComputerComponentOverride_Component
 ON dbo.tblComputerComponentOverride (intComponentID, intComputerID);
+
+GO
