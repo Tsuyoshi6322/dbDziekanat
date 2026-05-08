@@ -73,9 +73,7 @@ ON dbo.tblGroup (intFieldOfStudyID);
 
 GO
 -------------------------------------
---
 --  Person / Student / Lecturer
---
 -------------------------------------
 
 CREATE TABLE dbo.tblPerson (
@@ -168,10 +166,8 @@ ON dbo.tblPersonLecturer (intFacultyID);
 
 GO
 -------------------------------------
---
 --  Room / Equipment
 --  Computer / ComputerComponent
---
 -------------------------------------
 
 CREATE TABLE dbo.tblRoom (
@@ -329,5 +325,349 @@ CREATE TABLE dbo.tblComputerComponentOverride (
 
 CREATE NONCLUSTERED INDEX IX_tblComputerComponentOverride_Component
 ON dbo.tblComputerComponentOverride (intComponentID, intComputerID);
+
+GO
+
+-------------------------------------
+--  Course / CourseType
+--  AcademicYear / Semester
+-------------------------------------
+
+CREATE TABLE dbo.tblCourse (
+    intCourseID     INT IDENTITY(1,1)   NOT NULL,   -- ID Kursu
+    nvcCourseName   NVARCHAR(200)       NOT NULL,   -- Nazwa kursu
+    intECTS         INT                 NOT NULL,   -- Liczba punktów ECTS
+
+    CONSTRAINT PK_tblCourse         PRIMARY KEY (intCourseID),
+    CONSTRAINT UQ_tblCourse_Name    UNIQUE      (nvcCourseName),
+    CONSTRAINT CHK_tblCourse_ECTS   CHECK       (intECTS > 0)
+);
+
+CREATE NONCLUSTERED INDEX IX_tblCourse_Name
+ON dbo.tblCourse (nvcCourseName);
+
+
+CREATE TABLE dbo.tblCourseType (
+    intCourseTypeID     INT IDENTITY(1,1)   NOT NULL,   -- ID Typu zajęć
+    nvcCourseTypeName   NVARCHAR(50)        NOT NULL,   -- Nazwa typu: Wykład / Lab / Projekt
+
+    CONSTRAINT PK_tblCourseType         PRIMARY KEY (intCourseTypeID),
+    CONSTRAINT UQ_tblCourseType_Name    UNIQUE      (nvcCourseTypeName)
+);
+
+
+CREATE TABLE dbo.tblAcademicYear (
+    intAcademicYearID   INT IDENTITY(1,1)   NOT NULL,   -- ID Roku akademickiego
+    intYearStart        INT                 NOT NULL,   -- Rok rozpoczęcia, np. 2025
+    intYearEnd          INT                 NOT NULL,   -- Rok zakończenia, np. 2026
+
+    CONSTRAINT PK_tblAcademicYear           PRIMARY KEY (intAcademicYearID),
+    CONSTRAINT UQ_tblAcademicYear_Years     UNIQUE      (intYearStart, intYearEnd),
+    CONSTRAINT CHK_tblAcademicYear_End      CHECK       (intYearEnd = intYearStart + 1)
+);
+
+CREATE NONCLUSTERED INDEX IX_tblAcademicYear_YearStart
+ON dbo.tblAcademicYear (intYearStart);
+
+
+CREATE TABLE dbo.tblSemester (
+    intSemesterID       INT IDENTITY(1,1)   NOT NULL,   -- ID Semestru
+    intAcademicYearID   INT                 NOT NULL,   -- FK do Roku akademickiego
+    intSemesterNumber   INT                 NOT NULL,   -- Numer semestru: 1 lub 2
+    dStartDate          DATE                NOT NULL,   -- Data rozpoczęcia
+    dEndDate            DATE                NOT NULL,   -- Data zakończenia
+
+    CONSTRAINT PK_tblSemester               PRIMARY KEY (intSemesterID),
+    CONSTRAINT UQ_tblSemester_Year_Number   UNIQUE      (intAcademicYearID, intSemesterNumber),
+
+    CONSTRAINT FK_Semester_AcademicYear
+        FOREIGN KEY (intAcademicYearID)
+        REFERENCES  dbo.tblAcademicYear(intAcademicYearID)
+        ON DELETE CASCADE,
+
+    CONSTRAINT CHK_tblSemester_Number   CHECK (intSemesterNumber IN (1, 2)),
+    CONSTRAINT CHK_tblSemester_Dates    CHECK (dStartDate < dEndDate)
+);
+
+CREATE NONCLUSTERED INDEX IX_tblSemester_AcademicYear
+ON dbo.tblSemester (intAcademicYearID);
+
+GO
+-------------------------------------
+--  GradeType / TimeSlot / DayOfWeek
+-------------------------------------
+
+CREATE TABLE dbo.tblGradeType (
+    intGradeTypeID  INT IDENTITY(1,1)   NOT NULL,   -- ID Typu oceny
+    nvcGradeName    NVARCHAR(50)        NOT NULL,   -- Nazwa typu oceny
+
+    CONSTRAINT PK_tblGradeType      PRIMARY KEY (intGradeTypeID),
+    CONSTRAINT UQ_tblGradeType_Name UNIQUE      (nvcGradeName)
+);
+
+
+CREATE TABLE dbo.tblTimeSlot (
+    intTimeSlotID   INT IDENTITY(1,1)   NOT NULL,   -- ID Slotu czasowego
+    tStartTime      TIME                NOT NULL,   -- Godzina rozpoczęcia
+    tEndTime        TIME                NOT NULL,   -- Godzina zakończenia
+
+    CONSTRAINT PK_tblTimeSlot           PRIMARY KEY (intTimeSlotID),
+    CONSTRAINT UQ_tblTimeSlot_Times     UNIQUE      (tStartTime, tEndTime),
+    CONSTRAINT CHK_tblTimeSlot_Times    CHECK       (tStartTime < tEndTime)
+);
+
+
+CREATE TABLE dbo.tblDayOfWeek (
+    intDayOfWeekID  INT             NOT NULL,   -- ID Dnia tygodnia (1–7)
+    nvcDayName      NVARCHAR(20)    NOT NULL,   -- Nazwa dnia: Poniedziałek, Wtorek...
+
+    CONSTRAINT PK_tblDayOfWeek      PRIMARY KEY (intDayOfWeekID),
+    CONSTRAINT UQ_tblDayOfWeek_Name UNIQUE      (nvcDayName),
+    CONSTRAINT CHK_tblDayOfWeek_ID  CHECK       (intDayOfWeekID BETWEEN 1 AND 7)
+);
+
+GO
+
+-------------------------------------
+--  CourseEdition / CourseEditionGradeComponent
+--  Class / ClassLecturer
+-------------------------------------
+
+CREATE TABLE dbo.tblCourseEdition (
+    intCourseEditionID  INT IDENTITY(1,1)   NOT NULL,   -- ID Edycji kursu
+    intCourseID         INT                 NOT NULL,   -- FK do Kursu
+    intSemesterID       INT                 NOT NULL,   -- FK do Semestru
+    intGroupID          INT                 NOT NULL,   -- FK do Grupy
+
+    CONSTRAINT PK_tblCourseEdition      PRIMARY KEY (intCourseEditionID),
+    CONSTRAINT UQ_tblCourseEdition      UNIQUE      (intCourseID, intSemesterID, intGroupID),
+
+    CONSTRAINT FK_CourseEdition_Course
+        FOREIGN KEY (intCourseID)
+        REFERENCES  dbo.tblCourse(intCourseID),
+
+    CONSTRAINT FK_CourseEdition_Semester
+        FOREIGN KEY (intSemesterID)
+        REFERENCES  dbo.tblSemester(intSemesterID),
+
+    CONSTRAINT FK_CourseEdition_Group
+        FOREIGN KEY (intGroupID)
+        REFERENCES  dbo.tblGroup(intGroupID)
+);
+
+CREATE NONCLUSTERED INDEX IX_tblCourseEdition_Course
+ON dbo.tblCourseEdition (intCourseID);
+
+CREATE NONCLUSTERED INDEX IX_tblCourseEdition_Semester
+ON dbo.tblCourseEdition (intSemesterID);
+
+CREATE NONCLUSTERED INDEX IX_tblCourseEdition_Group
+ON dbo.tblCourseEdition (intGroupID);
+
+
+CREATE TABLE dbo.tblCourseEditionGradeComponent (
+    intComponentID      INT IDENTITY(1,1)   NOT NULL,   -- ID Składnika oceny
+    intCourseEditionID  INT                 NOT NULL,   -- FK do Edycji kursu
+    intGradeTypeID      INT                 NOT NULL,   -- FK do Typu oceny
+    dcMaxValue          DECIMAL(5,2)        NOT NULL,   -- Maksymalna wartość składnika
+
+    CONSTRAINT PK_tblCourseEditionGradeComponent    PRIMARY KEY (intComponentID),
+    CONSTRAINT UQ_tblCourseEditionGradeComponent    UNIQUE      (intCourseEditionID, intGradeTypeID),
+
+    CONSTRAINT FK_GradeComponent_CourseEdition
+        FOREIGN KEY (intCourseEditionID)
+        REFERENCES  dbo.tblCourseEdition(intCourseEditionID)
+        ON DELETE CASCADE,
+
+    CONSTRAINT FK_GradeComponent_GradeType
+        FOREIGN KEY (intGradeTypeID)
+        REFERENCES  dbo.tblGradeType(intGradeTypeID),
+
+    CONSTRAINT CHK_tblGradeComponent_MaxValue CHECK (dcMaxValue > 0)
+);
+
+CREATE NONCLUSTERED INDEX IX_tblCourseEditionGradeComponent_Edition
+ON dbo.tblCourseEditionGradeComponent (intCourseEditionID);
+
+CREATE NONCLUSTERED INDEX IX_tblCourseEditionGradeComponent_GradeType
+ON dbo.tblCourseEditionGradeComponent (intGradeTypeID);
+
+
+CREATE TABLE dbo.tblClass (
+    intClassID          INT IDENTITY(1,1)   NOT NULL,   -- ID Zajęć
+    intCourseEditionID  INT                 NOT NULL,   -- FK do Edycji kursu
+    intCourseTypeID     INT                 NOT NULL,   -- FK do Typu zajęć: Wykład / Lab / Projekt
+    nvcClassName        NVARCHAR(100)       NOT NULL,   -- Nazwa zajęć
+    intClassMaxStudents INT                 NULL,       -- Maks. liczba studentów (np. dla labów)
+
+    CONSTRAINT PK_tblClass  PRIMARY KEY (intClassID),
+    CONSTRAINT UQ_tblClass  UNIQUE      (intCourseEditionID, intCourseTypeID, nvcClassName),
+
+    CONSTRAINT FK_Class_CourseEdition
+        FOREIGN KEY (intCourseEditionID)
+        REFERENCES  dbo.tblCourseEdition(intCourseEditionID)
+        ON DELETE CASCADE,
+
+    CONSTRAINT FK_Class_CourseType
+        FOREIGN KEY (intCourseTypeID)
+        REFERENCES  dbo.tblCourseType(intCourseTypeID),
+
+    CONSTRAINT CHK_tblClass_MaxStudents CHECK (intClassMaxStudents IS NULL OR intClassMaxStudents > 0)
+);
+
+CREATE NONCLUSTERED INDEX IX_tblClass_CourseEdition
+ON dbo.tblClass (intCourseEditionID);
+
+CREATE NONCLUSTERED INDEX IX_tblClass_CourseType
+ON dbo.tblClass (intCourseTypeID);
+
+
+CREATE TABLE dbo.tblClassLecturer (
+    intClassLecturerID  INT IDENTITY(1,1)   NOT NULL,   -- ID przypisania wykładowcy
+    intClassID          INT                 NOT NULL,   -- FK do Zajęć
+    intLecturerID       INT                 NOT NULL,   -- FK do Wykładowcy
+
+    CONSTRAINT PK_tblClassLecturer  PRIMARY KEY (intClassLecturerID),
+    CONSTRAINT UQ_tblClassLecturer  UNIQUE      (intClassID, intLecturerID),
+
+    CONSTRAINT FK_ClassLecturer_Class
+        FOREIGN KEY (intClassID)
+        REFERENCES  dbo.tblClass(intClassID)
+        ON DELETE CASCADE,
+
+    CONSTRAINT FK_ClassLecturer_Lecturer
+        FOREIGN KEY (intLecturerID)
+        REFERENCES  dbo.tblPersonLecturer(intLecturerID)
+);
+
+CREATE NONCLUSTERED INDEX IX_tblClassLecturer_Lecturer
+ON dbo.tblClassLecturer (intLecturerID);
+
+GO
+-------------------------------------
+--  StudentEnrollment / Grade
+--  Payment
+-------------------------------------
+
+CREATE TABLE dbo.tblStudentEnrollment (
+    intEnrollmentID     INT IDENTITY(1,1)   NOT NULL,   -- ID Zapisu
+    intStudentID        INT                 NOT NULL,   -- FK do Studenta
+    intCourseEditionID  INT                 NOT NULL,   -- FK do Edycji kursu
+
+    CONSTRAINT PK_tblStudentEnrollment  PRIMARY KEY (intEnrollmentID),
+    CONSTRAINT UQ_tblStudentEnrollment  UNIQUE      (intStudentID, intCourseEditionID),
+
+    CONSTRAINT FK_Enrollment_Student
+        FOREIGN KEY (intStudentID)
+        REFERENCES  dbo.tblPersonStudent(intStudentID),
+
+    CONSTRAINT FK_Enrollment_CourseEdition
+        FOREIGN KEY (intCourseEditionID)
+        REFERENCES  dbo.tblCourseEdition(intCourseEditionID)
+        ON DELETE CASCADE
+);
+
+CREATE NONCLUSTERED INDEX IX_tblStudentEnrollment_Student
+ON dbo.tblStudentEnrollment (intStudentID);
+
+CREATE NONCLUSTERED INDEX IX_tblStudentEnrollment_CourseEdition
+ON dbo.tblStudentEnrollment (intCourseEditionID);
+
+
+CREATE TABLE dbo.tblGrade (
+    intGradeID      INT IDENTITY(1,1)   NOT NULL,   -- ID Oceny
+    intEnrollmentID INT                 NOT NULL,   -- FK do Zapisu
+    intComponentID  INT                 NOT NULL,   -- FK do Składnika oceny
+    dcGradeValue    DECIMAL(5,2)        NOT NULL,   -- Wartość oceny
+    dtDateAssigned  DATETIME2           NOT NULL    -- Data wystawienia
+        CONSTRAINT DF_tblGrade_DateAssigned DEFAULT GETDATE(),
+
+    CONSTRAINT PK_tblGrade  PRIMARY KEY (intGradeID),
+    CONSTRAINT UQ_tblGrade  UNIQUE      (intEnrollmentID, intComponentID),
+
+    CONSTRAINT FK_Grade_Enrollment
+        FOREIGN KEY (intEnrollmentID)
+        REFERENCES  dbo.tblStudentEnrollment(intEnrollmentID)
+        ON DELETE CASCADE,
+
+    CONSTRAINT FK_Grade_Component
+        FOREIGN KEY (intComponentID)
+        REFERENCES  dbo.tblCourseEditionGradeComponent(intComponentID),
+
+    CONSTRAINT CHK_tblGrade_Value
+        CHECK (dcGradeValue IN (2.0, 3.0, 3.5, 4.0, 4.5, 5.0))
+);
+
+CREATE NONCLUSTERED INDEX IX_tblGrade_Enrollment
+ON dbo.tblGrade (intEnrollmentID);
+
+CREATE NONCLUSTERED INDEX IX_tblGrade_Component
+ON dbo.tblGrade (intComponentID);
+
+
+CREATE TABLE dbo.tblPayment (
+    intPaymentID    INT IDENTITY(1,1)   NOT NULL,   -- ID Płatności
+    intStudentID    INT                 NOT NULL,   -- FK do Studenta
+    dcAmount        DECIMAL(10,2)       NOT NULL,   -- Kwota płatności
+    dPaymentDate    DATE                NOT NULL,   -- Data płatności
+
+    CONSTRAINT PK_tblPayment PRIMARY KEY (intPaymentID),
+
+    CONSTRAINT FK_Payment_Student
+        FOREIGN KEY (intStudentID)
+        REFERENCES  dbo.tblPersonStudent(intStudentID),
+
+    CONSTRAINT CHK_tblPayment_Amount CHECK (dcAmount > 0)
+);
+
+CREATE NONCLUSTERED INDEX IX_tblPayment_Student
+ON dbo.tblPayment (intStudentID);
+
+CREATE NONCLUSTERED INDEX IX_tblPayment_Date
+ON dbo.tblPayment (dPaymentDate);
+
+GO
+-------------------------------------
+--  Schedule
+-------------------------------------
+
+CREATE TABLE dbo.tblSchedule (
+    intScheduleID   INT IDENTITY(1,1)   NOT NULL,   -- ID Harmonogramu
+    intClassID      INT                 NOT NULL,   -- FK do Zajęć
+    intRoomID       INT                 NOT NULL,   -- FK do Sali
+    intTimeSlotID   INT                 NOT NULL,   -- FK do Slotu czasowego
+    intDayOfWeekID  INT                 NOT NULL,   -- FK do Dnia tygodnia (1=Pon, 7=Niedz)
+
+    CONSTRAINT PK_tblSchedule           PRIMARY KEY (intScheduleID),
+    CONSTRAINT UQ_tblSchedule_Class     UNIQUE      (intClassID, intDayOfWeekID, intTimeSlotID),
+    -- Room conflict is additionally enforced by trg_RoomConflict below
+    -- CONSTRAINT UQ_tblSchedule_Room   UNIQUE      (intRoomID, intDayOfWeekID, intTimeSlotID),
+
+    CONSTRAINT FK_Schedule_Class
+        FOREIGN KEY (intClassID)
+        REFERENCES  dbo.tblClass(intClassID)
+        ON DELETE CASCADE,
+
+    CONSTRAINT FK_Schedule_Room
+        FOREIGN KEY (intRoomID)
+        REFERENCES  dbo.tblRoom(intRoomID),
+
+    CONSTRAINT FK_Schedule_TimeSlot
+        FOREIGN KEY (intTimeSlotID)
+        REFERENCES  dbo.tblTimeSlot(intTimeSlotID),
+
+    CONSTRAINT FK_Schedule_DayOfWeek
+        FOREIGN KEY (intDayOfWeekID)
+        REFERENCES  dbo.tblDayOfWeek(intDayOfWeekID)
+);
+
+CREATE NONCLUSTERED INDEX IX_tblSchedule_Room
+ON dbo.tblSchedule (intRoomID, intDayOfWeekID, intTimeSlotID);
+
+CREATE NONCLUSTERED INDEX IX_tblSchedule_TimeSlot
+ON dbo.tblSchedule (intTimeSlotID);
+
+CREATE NONCLUSTERED INDEX IX_tblSchedule_DayOfWeek
+ON dbo.tblSchedule (intDayOfWeekID);
 
 GO
