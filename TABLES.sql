@@ -1,3 +1,6 @@
+USE DB_Dziekanat
+GO
+
 -------------------------------------
 --  Faculty / FieldOfStudy
 --  Specialization / Group

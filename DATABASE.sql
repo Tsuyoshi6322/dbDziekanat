@@ -1,22 +1,7 @@
 USE master;
 GO
 
-CREATE DATABASE DB_Dziekanat
-ON 
-PRIMARY (
-    NAME = N'DB_Dziekanat_Data',
-    FILENAME = N'DB_Dziekanat.mdf',
-    SIZE = 50MB,
-    MAXSIZE = 1GB,
-    FILEGROWTH = 10MB
-)
-LOG ON (
-    NAME = N'DB_Dziekanat_Log',
-    FILENAME = N'DB_Dziekanat.ldf',
-    SIZE = 20MB,
-    MAXSIZE = 512MB,
-    FILEGROWTH = 10MB
-);
+CREATE DATABASE DB_Dziekanat;       -- Utworzenie bazy danych z domyślnymi wartościami dla SQL Server
 GO
 
 ALTER DATABASE DB_Dziekanat 
