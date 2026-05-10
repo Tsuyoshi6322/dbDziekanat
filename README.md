@@ -1,4 +1,4 @@
-# DB_Dziekanat — Academic Information System
+# dbDziekanat — Academic Information System
 
 A fully relational academic database built in **T-SQL (SQL Server)**, implementing
 a complete university information system with scheduling, enrollment, grading,
@@ -29,7 +29,7 @@ payments, and equipment management.
 
 ## Overview
 
-DB_Dziekanat models the core operations of a Polish academic institution:
+dbDziekanat models the core operations of a Polish academic institution:
 
 - Faculty and field-of-study hierarchy
 - Student and lecturer management
@@ -399,7 +399,7 @@ DB_Dziekanat/
 └── Testing Scripts/DEMO_SCENARIOS.sql  -- Demo EXEC + SELECT statements
 ```
 > Scripts must be executed in the order listed above.
-> `03_triggers.sql` creates `tblEnrollmentResult` and `tblPaymentAuditLog`
+> `TRIGGERS.sql` creates `tblEnrollmentResult` and `tblPaymentAuditLog`
 > before defining the triggers that depend on them.
 
 ---
