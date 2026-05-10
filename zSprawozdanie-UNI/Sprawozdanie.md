@@ -1032,6 +1032,7 @@ Diagram ERD umożliwia:
 - łatwiejszą rozbudowę projektu.
 
 W projekcie zastosowano pełną integralność referencyjną przy pomocy kluczy obcych.
+> Z powodu ogromu bazy danych zalecane jest przeglądanie diagramu przy użyciu wybranego programu do diagramów Mermaid
 
 ---
 
@@ -1065,9 +1066,11 @@ Widok realizuje wymaganie projektowe dotyczące listy aktywnych studentów.
 ### Przykładowe użycie
 
 ```sql
-SELECT *
-FROM vwActiveStudents
-ORDER BY FieldOfStudy, LastName, FirstName;
+SELECT      *
+FROM        vwActiveStudents
+ORDER BY    FieldOfStudy, 
+            LastName, 
+            FirstName;
 ```
 
 ---
@@ -1124,12 +1127,14 @@ SELECT
     p.vcFirstName,
     p.vcLastName,
     fos.vcName AS FieldOfStudy
+
 FROM tblPerson p
-INNER JOIN tblPersonStudent ps
-    ON p.intPersonID = ps.intPersonID
-INNER JOIN tblFieldOfStudy fos
-    ON ps.intFieldOfStudyID = fos.intFieldOfStudyID
+
+INNER JOIN tblPersonStudent ps    ON p.intPersonID          = ps.intPersonID
+INNER JOIN tblFieldOfStudy fos    ON ps.intFieldOfStudyID   = fos.intFieldOfStudyID
+
 WHERE p.bitIsActive = 1
+
 ORDER BY fos.vcName, p.vcLastName, p.vcFirstName;
 ```
 
@@ -1153,29 +1158,24 @@ SELECT
     ts.tStartTime,
     ts.tEndTime,
     r.vcRoomNumber
+
 FROM tblSchedule s
-INNER JOIN tblClass cl
-    ON s.intClassID = cl.intClassID
-INNER JOIN tblCourseEdition ce
-    ON cl.intCourseEditionID = ce.intCourseEditionID
-INNER JOIN tblCourse c
-    ON ce.intCourseID = c.intCourseID
-INNER JOIN tblGroup g
-    ON ce.intGroupID = g.intGroupID
-INNER JOIN tblSemester sem
-    ON ce.intSemesterID = sem.intSemesterID
-INNER JOIN tblFieldOfStudy fos
-    ON g.intFieldOfStudyID = fos.intFieldOfStudyID
-INNER JOIN tblDayOfWeek d
-    ON s.intDayOfWeekID = d.intDayOfWeekID
-INNER JOIN tblTimeSlot ts
-    ON s.intTimeSlotID = ts.intTimeSlotID
-INNER JOIN tblRoom r
-    ON s.intRoomID = r.intRoomID
+
+INNER JOIN tblClass cl          ON s.intClassID             = cl.intClassID
+INNER JOIN tblCourseEdition ce  ON cl.intCourseEditionID    = ce.intCourseEditionID
+INNER JOIN tblCourse c          ON ce.intCourseID           = c.intCourseID
+INNER JOIN tblGroup g           ON ce.intGroupID            = g.intGroupID
+INNER JOIN tblSemester sem      ON ce.intSemesterID         = sem.intSemesterID
+INNER JOIN tblFieldOfStudy fos  ON g.intFieldOfStudyID      = fos.intFieldOfStudyID
+INNER JOIN tblDayOfWeek d       ON s.intDayOfWeekID         = d.intDayOfWeekID
+INNER JOIN tblTimeSlot ts       ON s.intTimeSlotID          = ts.intTimeSlotID
+INNER JOIN tblRoom r            ON s.intRoomID              = r.intRoomID
+
 WHERE fos.vcName = 'Informatyka'
     AND g.intStudySemester = 4
     AND GETDATE() BETWEEN sem.dStartDate AND sem.dEndDate
     AND g.vcGroupName = 'INF-4A'
+
 ORDER BY d.intDayOfWeekID, ts.tStartTime;
 ```
 
@@ -1205,14 +1205,15 @@ SELECT
     p.vcFirstName,
     p.vcLastName,
     SUM(pay.decAmount) AS Balance
+
 FROM tblPerson p
-INNER JOIN tblPersonStudent ps
-    ON p.intPersonID = ps.intPersonID
-INNER JOIN tblFieldOfStudy fos
-    ON ps.intFieldOfStudyID = fos.intFieldOfStudyID
-LEFT JOIN tblPayment pay
-    ON p.intPersonID = pay.intStudentID
+
+INNER JOIN tblPersonStudent ps    ON p.intPersonID          = ps.intPersonID
+INNER JOIN tblFieldOfStudy fos    ON ps.intFieldOfStudyID   = fos.intFieldOfStudyID
+LEFT JOIN tblPayment pay          ON p.intPersonID          = pay.intStudentID
+
 WHERE fos.vcName = 'Psychologia'
+
 GROUP BY
     ps.vcIndexNumber,
     p.vcFirstName,
@@ -1245,24 +1246,20 @@ SELECT
     p.vcLastName,
     g.intStudySemester,
     c.vcCourseName
+
 FROM tblEnrollmentResult er
-INNER JOIN tblStudentEnrollment e
-    ON er.intEnrollmentID = e.intEnrollmentID
-INNER JOIN tblPersonStudent ps
-    ON e.intStudentID = ps.intPersonID
-INNER JOIN tblPerson p
-    ON ps.intPersonID = p.intPersonID
-INNER JOIN tblGroup g
-    ON ps.intGroupID = g.intGroupID
-INNER JOIN tblFieldOfStudy fos
-    ON g.intFieldOfStudyID = fos.intFieldOfStudyID
-INNER JOIN tblCourseEdition ce
-    ON e.intCourseEditionID = ce.intCourseEditionID
-INNER JOIN tblCourse c
-    ON ce.intCourseID = c.intCourseID
-INNER JOIN tblSemester sem
-    ON ce.intSemesterID = sem.intSemesterID
+
+INNER JOIN tblStudentEnrollment e   ON er.intEnrollmentID   = e.intEnrollmentID
+INNER JOIN tblPersonStudent ps      ON e.intStudentID       = ps.intPersonID
+INNER JOIN tblPerson p              ON ps.intPersonID       = p.intPersonID
+INNER JOIN tblGroup g               ON ps.intGroupID        = g.intGroupID
+INNER JOIN tblFieldOfStudy fos      ON g.intFieldOfStudyID  = fos.intFieldOfStudyID
+INNER JOIN tblCourseEdition ce      ON e.intCourseEditionID = ce.intCourseEditionID
+INNER JOIN tblCourse c              ON ce.intCourseID       = c.intCourseID
+INNER JOIN tblSemester sem          ON ce.intSemesterID     = sem.intSemesterID
+
 WHERE er.bitPassed = 0
+
 ORDER BY
     fos.vcName,
     g.intStudySemester,
@@ -1431,15 +1428,14 @@ Procedura umożliwia automatyczne wyszukiwanie dostępnych zasobów uczelni.
 ## Zastosowane indeksy
 
 ```sql
-CREATE INDEX IX_Enrollment_Student
-ON tblStudentEnrollment(intStudentID);
+CREATE INDEX IX_Enrollment_Student  ON tblStudentEnrollment (intStudentID);
 
-CREATE INDEX IX_Grade_Enrollment
-ON tblGrade(intEnrollmentID);
+CREATE INDEX IX_Grade_Enrollment    ON tblGrade             (intEnrollmentID);
 
-CREATE INDEX IX_Schedule_Class
-ON tblSchedule(intClassID);
+CREATE INDEX IX_Schedule_Class      ON tblSchedule          (intClassID);
 ```
+
+> Wszystkie indexy są zawarte w dokumentacji rozwiązania
 
 ## Uzasadnienie
 
@@ -1520,3 +1516,4 @@ Projekt został zaprojektowany w sposób umożliwiający:
 
 Zastosowane rozwiązania odpowiadają rzeczywistym problemom występującym w systemach akademickich i pozwalają zachować wysoki poziom spójności oraz bezpieczeństwa danych.
 
+> Pełna zawartość rozwiązania jest rozpisana w dokumentacji w repozytorium.

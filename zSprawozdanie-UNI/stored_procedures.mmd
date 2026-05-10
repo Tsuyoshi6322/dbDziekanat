@@ -1,0 +1,240 @@
+---
+config:
+  layout: elk
+---
+classDiagram
+direction TB
+
+class spEnrollStudentToCourse {
+    <<PROCEDURE>>
+    +Enroll student into course edition
+}
+
+class spRemoveStudentEnrollment {
+    <<PROCEDURE>>
+    +Remove enrollment
+}
+
+class spTransferStudentGroup {
+    <<PROCEDURE>>
+    +Transfer student between groups
+}
+
+class spAssignGrade {
+    <<PROCEDURE>>
+    +Assign grade
+}
+
+class spUpdateGrade {
+    <<PROCEDURE>>
+    +Update grade
+}
+
+class spCalculateStudentAverage {
+    <<PROCEDURE>>
+    +Calculate student average
+}
+
+class spGenerateTranscript {
+    <<PROCEDURE>>
+    +Generate transcript
+}
+
+class spAssignClassRoom {
+    <<PROCEDURE>>
+    +Schedule class
+}
+
+class spGenerateGroupSchedule {
+    <<PROCEDURE>>
+    +Generate group schedule
+}
+
+class spGenerateLecturerSchedule {
+    <<PROCEDURE>>
+    +Generate lecturer schedule
+}
+
+class spFindAvailableRooms {
+    <<PROCEDURE>>
+    +Find available rooms
+}
+
+class spCreateCourseEdition {
+    <<PROCEDURE>>
+    +Create course edition
+}
+
+class spAssignLecturerToClass {
+    <<PROCEDURE>>
+    +Assign lecturer to class
+}
+
+class spCreateClass {
+    <<PROCEDURE>>
+    +Create class
+}
+
+class spRegisterPayment {
+    <<PROCEDURE>>
+    +Register payment
+}
+
+class spCalculateStudentDebt {
+    <<PROCEDURE>>
+    +Calculate student debt
+}
+
+class spGetTopStudents {
+    <<PROCEDURE>>
+    +Generate top students report
+}
+
+class spGetFailedStudents {
+    <<PROCEDURE>>
+    +Generate failed students report
+}
+
+class spGetRoomUtilization {
+    <<PROCEDURE>>
+    +Generate room utilization report
+}
+
+class spGetLecturerWorkload {
+    <<PROCEDURE>>
+    +Generate lecturer workload report
+}
+
+class spAssignEquipmentToRoom {
+    <<PROCEDURE>>
+    +Assign equipment to room
+}
+
+class spCreateComputer {
+    <<PROCEDURE>>
+    +Create computer
+}
+
+class spAddComputerComponent {
+    <<PROCEDURE>>
+    +Add computer component override
+}
+
+class spDeactivateStudent {
+    <<PROCEDURE>>
+    +Deactivate student
+}
+
+class spArchiveSemester {
+    <<PROCEDURE>>
+    +Archive semester
+}
+
+class spRebuildIndexes {
+    <<PROCEDURE>>
+    +Rebuild fragmented indexes
+}
+
+class spGenerateAuditReport {
+    <<PROCEDURE>>
+    +Generate audit report
+}
+
+spEnrollStudentToCourse --> tblStudentEnrollment
+spEnrollStudentToCourse --> tblPersonStudent
+spEnrollStudentToCourse --> tblCourseEdition
+spEnrollStudentToCourse --> tblClass
+
+spRemoveStudentEnrollment --> tblStudentEnrollment
+spRemoveStudentEnrollment --> tblGrade
+
+spTransferStudentGroup --> tblPersonStudent
+spTransferStudentGroup --> tblStudentEnrollment
+spTransferStudentGroup --> tblCourseEdition
+
+spAssignGrade --> tblGrade
+spAssignGrade --> tblStudentEnrollment
+spAssignGrade --> tblCourseEditionGradeComponent
+
+spUpdateGrade --> tblGrade
+spUpdateGrade --> tblCourseEditionGradeComponent
+
+spCalculateStudentAverage --> tblGrade
+spCalculateStudentAverage --> tblStudentEnrollment
+spCalculateStudentAverage --> tblPersonStudent
+
+spGenerateTranscript --> tblGrade
+spGenerateTranscript --> tblEnrollmentResult
+spGenerateTranscript --> tblCourseEdition
+spGenerateTranscript --> tblSemester
+
+spAssignClassRoom --> tblSchedule
+spAssignClassRoom --> tblRoom
+spAssignClassRoom --> tblClass
+spAssignClassRoom --> tblClassLecturer
+
+spGenerateGroupSchedule --> tblSchedule
+spGenerateGroupSchedule --> tblGroup
+spGenerateGroupSchedule --> tblRoom
+
+spGenerateLecturerSchedule --> tblSchedule
+spGenerateLecturerSchedule --> tblClassLecturer
+spGenerateLecturerSchedule --> tblPersonLecturer
+
+spFindAvailableRooms --> tblRoom
+spFindAvailableRooms --> tblSchedule
+
+spCreateCourseEdition --> tblCourseEdition
+spCreateCourseEdition --> tblCourse
+spCreateCourseEdition --> tblSemester
+spCreateCourseEdition --> tblGroup
+
+spAssignLecturerToClass --> tblClassLecturer
+spAssignLecturerToClass --> tblSchedule
+
+spCreateClass --> tblClass
+spCreateClass --> tblCourseEdition
+spCreateClass --> tblCourseType
+
+spRegisterPayment --> tblPayment
+spRegisterPayment --> tblPersonStudent
+
+spCalculateStudentDebt --> tblPayment
+spCalculateStudentDebt --> tblPersonStudent
+
+spGetTopStudents --> tblGrade
+spGetTopStudents --> tblStudentEnrollment
+
+spGetFailedStudents --> tblGrade
+spGetFailedStudents --> tblPersonStudent
+
+spGetRoomUtilization --> tblRoom
+spGetRoomUtilization --> tblSchedule
+spGetRoomUtilization --> tblStudentEnrollment
+
+spGetLecturerWorkload --> tblClassLecturer
+spGetLecturerWorkload --> tblStudentEnrollment
+
+spAssignEquipmentToRoom --> tblRoomEquipment
+spAssignEquipmentToRoom --> tblRoom
+spAssignEquipmentToRoom --> tblEquipment
+
+spCreateComputer --> tblEquipment
+spCreateComputer --> tblComputer
+spCreateComputer --> tblComputerComponentOverride
+
+spAddComputerComponent --> tblComputerComponentOverride
+spAddComputerComponent --> tblComponent
+
+spDeactivateStudent --> tblPerson
+spDeactivateStudent --> tblStudentEnrollment
+
+spArchiveSemester --> tblSemester
+spArchiveSemester --> tblEnrollmentResult
+spArchiveSemester --> tblStudentEnrollment
+
+spRebuildIndexes --> tblStudentEnrollment
+spRebuildIndexes --> tblGrade
+spRebuildIndexes --> tblSchedule
+
+spGenerateAuditReport --> tblPaymentAuditLog

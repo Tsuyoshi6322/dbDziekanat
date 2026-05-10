@@ -1,0 +1,197 @@
+---
+config:
+  layout: elk
+---
+classDiagram
+direction TB
+
+class vwStudentCurrentCourses {
+    <<VIEW>>
+    +intPersonID
+    +nvcFullName
+    +nvcStudentIndex
+    +nvcCourseName
+    +intYearStart
+    +intYearEnd
+    +intSemesterNumber
+    +nvcGroupName
+    +nvcCourseTypeName
+    +nvcClassName
+    +nvcLecturerFullName
+    +nvcTitle
+}
+
+class vwStudentGrades {
+    <<VIEW>>
+    +intStudentID
+    +nvcFullName
+    +nvcStudentIndex
+    +nvcCourseName
+    +nvcGradeComponentType
+    +dcGradeValue
+    +dtDateAssigned
+}
+
+class vwStudentAverageGrade {
+    <<VIEW>>
+    +intStudentID
+    +nvcFullName
+    +dcAverageGrade
+    +intTotalGrades
+}
+
+class vwStudentsAtRisk {
+    <<VIEW>>
+    +intStudentID
+    +nvcFullName
+    +bHasFailingGrade
+    +bNoPaymentOnRecord
+}
+
+class vwStudentSchedule {
+    <<VIEW>>
+    +intGroupID
+    +nvcGroupName
+    +nvcCourseName
+    +nvcCourseTypeName
+    +nvcClassName
+    +nvcRoomName
+    +nvcDayName
+    +tStartTime
+    +tEndTime
+}
+
+class vwLecturerSchedule {
+    <<VIEW>>
+    +intLecturerID
+    +nvcFullName
+    +nvcCourseName
+    +nvcCourseTypeName
+    +nvcClassName
+    +nvcRoomName
+    +nvcDayName
+    +tStartTime
+    +tEndTime
+}
+
+class vwLecturerWorkload {
+    <<VIEW>>
+    +intLecturerID
+    +nvcFullName
+    +intTotalClasses
+    +intUniqueCourses
+    +intTotalGroups
+}
+
+class vwCourseEditions {
+    <<VIEW>>
+    +intCourseEditionID
+    +nvcCourseName
+    +intECTS
+    +nvcGroupName
+    +nvcClassName
+    +nvcCourseTypeName
+}
+
+class vwCourseCompletionRates {
+    <<VIEW>>
+    +intCourseEditionID
+    +nvcCourseName
+    +intTotalEnrolled
+    +intPassed
+    +intFailed
+    +dcPassRatePct
+}
+
+class vwCourseGradeDistribution {
+    <<VIEW>>
+    +intCourseEditionID
+    +nvcCourseName
+    +dcAverageGrade
+    +dcMinGrade
+    +dcMaxGrade
+    +intFailedCount
+}
+
+class vwECTSSummary {
+    <<VIEW>>
+    +intStudentID
+    +nvcFullName
+    +intPassedCourses
+    +intTotalECTS
+}
+
+class vwRoomSchedule {
+    <<VIEW>>
+    +intRoomID
+    +nvcRoomName
+    +nvcDayName
+    +tStartTime
+    +tEndTime
+    +nvcCourseName
+}
+
+class vwRoomUtilization {
+    <<VIEW>>
+    +intRoomID
+    +nvcRoomName
+    +intScheduledSlots
+    +dcAvgCapacityUsedPct
+}
+
+class vwAvailableRooms {
+    <<VIEW>>
+    +intRoomID
+    +nvcRoomName
+    +nvcDayName
+    +tStartTime
+    +tEndTime
+}
+
+class vwScheduleConflicts {
+    <<VIEW>>
+    +nvcConflictType
+    +nvcConflictEntity
+    +nvcDayName
+    +tStartTime
+    +tEndTime
+    +intClassID_A
+    +intClassID_B
+}
+
+class vwClassCapacity {
+    <<VIEW>>
+    +intClassID
+    +nvcClassName
+    +intClassMaxStudents
+    +intCurrentEnrollment
+    +intRemainingSeats
+}
+
+class vwStudentPayments {
+    <<VIEW>>
+    +intStudentID
+    +nvcFullName
+    +dcAmount
+    +dPaymentDate
+    +dcRunningTotal
+}
+
+class vwOutstandingPayments {
+    <<VIEW>>
+    +intStudentID
+    +nvcFullName
+    +dcTotalPaid
+    +intPaymentCount
+}
+
+class vwActiveStudents {
+    <<VIEW>>
+    +intStudentID
+    +nvcFullName
+    +nvcStudentIndex
+    +nvcStudentEmail
+    +nvcFieldOfStudyName
+    +nvcGroupName
+    +nvcFacultyName
+}
