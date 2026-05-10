@@ -1,0 +1,353 @@
+erDiagram
+
+    %% =========================
+    %% TABLES
+    %% =========================
+
+    tblFaculty {
+        INT intFacultyID PK
+        NVARCHAR nvcFacultyName
+    }
+
+    tblFieldOfStudy {
+        INT intFieldOfStudyID PK
+        INT intFacultyID FK
+        NVARCHAR nvcFieldOfStudyName
+    }
+
+    tblSpecialization {
+        INT intSpecializationID PK
+        INT intFieldOfStudyID FK
+        NVARCHAR nvcSpecializationName
+    }
+
+    tblGroup {
+        INT intGroupID PK
+        INT intFieldOfStudyID FK
+        NVARCHAR nvcGroupName
+    }
+
+    tblPerson {
+        INT intPersonID PK
+        NVARCHAR nvcFirstName
+        NVARCHAR nvcLastName
+        NVARCHAR nvcEmail
+        BIT bStatus
+    }
+
+    tblPersonStudent {
+        INT intStudentID PK
+        INT intPersonID FK
+        NVARCHAR nvcStudentIndex
+        NVARCHAR nvcStudentEmail
+        INT intFieldOfStudyID FK
+        INT intGroupID FK
+    }
+
+    tblPersonLecturer {
+        INT intLecturerID PK
+        INT intPersonID FK
+        NVARCHAR nvcTitle
+        INT intFacultyID FK
+    }
+
+    tblRoom {
+        INT intRoomID PK
+        NVARCHAR nvcRoomName
+        INT intCapacity
+    }
+
+    tblEquipment {
+        INT intEquipmentID PK
+        NVARCHAR nvcEquipmentName
+        NVARCHAR nvcEquipmentType
+        NVARCHAR nvcEquipmentStatus
+    }
+
+    tblRoomEquipment {
+        INT intRoomID FK
+        INT intEquipmentID FK
+    }
+
+    tblComputerModel {
+        INT intModelID PK
+        NVARCHAR nvcModelName
+    }
+
+    tblComputer {
+        INT intComputerID PK
+        INT intModelID FK
+    }
+
+    tblComponent {
+        INT intComponentID PK
+        NVARCHAR nvcComponentName
+        NVARCHAR nvcComponentType
+    }
+
+    tblModelComponentDefault {
+        INT intModelID FK
+        INT intComponentID FK
+        INT intQuantity
+    }
+
+    tblComputerComponentOverride {
+        INT intComputerID FK
+        INT intComponentID FK
+        INT intQuantity
+    }
+
+    tblCourse {
+        INT intCourseID PK
+        NVARCHAR nvcCourseName
+        INT intECTS
+    }
+
+    tblCourseType {
+        INT intCourseTypeID PK
+        NVARCHAR nvcCourseTypeName
+    }
+
+    tblAcademicYear {
+        INT intAcademicYearID PK
+        INT intYearStart
+        INT intYearEnd
+    }
+
+    tblSemester {
+        INT intSemesterID PK
+        INT intAcademicYearID FK
+        INT intSemesterNumber
+    }
+
+    tblGradeType {
+        INT intGradeTypeID PK
+        NVARCHAR nvcGradeName
+    }
+
+    tblTimeSlot {
+        INT intTimeSlotID PK
+        TIME tStartTime
+        TIME tEndTime
+    }
+
+    tblDayOfWeek {
+        INT intDayOfWeekID PK
+        NVARCHAR nvcDayName
+    }
+
+    tblCourseEdition {
+        INT intCourseEditionID PK
+        INT intCourseID FK
+        INT intSemesterID FK
+        INT intGroupID FK
+    }
+
+    tblCourseEditionGradeComponent {
+        INT intComponentID PK
+        INT intCourseEditionID FK
+        INT intGradeTypeID FK
+    }
+
+    tblClass {
+        INT intClassID PK
+        INT intCourseEditionID FK
+        INT intCourseTypeID FK
+    }
+
+    tblClassLecturer {
+        INT intClassLecturerID PK
+        INT intClassID FK
+        INT intLecturerID FK
+    }
+
+    tblStudentEnrollment {
+        INT intEnrollmentID PK
+        INT intStudentID FK
+        INT intCourseEditionID FK
+    }
+
+    tblGrade {
+        INT intGradeID PK
+        INT intEnrollmentID FK
+        INT intComponentID FK
+        DECIMAL dcGradeValue
+    }
+
+    tblEnrollmentResult {
+        INT intEnrollmentID PK
+        BIT bPassed
+        DECIMAL dcFinalAverage
+    }
+
+    tblPayment {
+        INT intPaymentID PK
+        INT intStudentID FK
+        DECIMAL dcAmount
+    }
+
+    tblPaymentAuditLog {
+        INT intAuditID PK
+        INT intPaymentID
+        NVARCHAR nvcAction
+    }
+
+    tblSchedule {
+        INT intScheduleID PK
+        INT intClassID FK
+        INT intRoomID FK
+        INT intTimeSlotID FK
+        INT intDayOfWeekID FK
+    }
+
+    %% =========================
+    %% RELATIONS
+    %% =========================
+
+    tblFaculty ||--o{ tblFieldOfStudy : contains
+    tblFieldOfStudy ||--o{ tblSpecialization : contains
+    tblFieldOfStudy ||--o{ tblGroup : contains
+
+    tblPerson ||--|| tblPersonStudent : extends
+    tblPerson ||--|| tblPersonLecturer : extends
+
+    tblFieldOfStudy ||--o{ tblPersonStudent : assigned
+    tblGroup ||--o{ tblPersonStudent : belongs
+    tblFaculty ||--o{ tblPersonLecturer : employs
+
+    tblRoom ||--o{ tblRoomEquipment : contains
+    tblEquipment ||--o{ tblRoomEquipment : assigned
+
+    tblEquipment ||--|| tblComputer : extends
+    tblComputerModel ||--o{ tblComputer : defines
+
+    tblComputerModel ||--o{ tblModelComponentDefault : has
+    tblComponent ||--o{ tblModelComponentDefault : default
+
+    tblComputer ||--o{ tblComputerComponentOverride : overrides
+    tblComponent ||--o{ tblComputerComponentOverride : component
+
+    tblAcademicYear ||--o{ tblSemester : contains
+
+    tblCourse ||--o{ tblCourseEdition : offered
+    tblSemester ||--o{ tblCourseEdition : semester
+    tblGroup ||--o{ tblCourseEdition : assigned
+
+    tblCourseEdition ||--o{ tblCourseEditionGradeComponent : defines
+    tblGradeType ||--o{ tblCourseEditionGradeComponent : typed
+
+    tblCourseEdition ||--o{ tblClass : contains
+    tblCourseType ||--o{ tblClass : type
+
+    tblClass ||--o{ tblClassLecturer : assigned
+    tblPersonLecturer ||--o{ tblClassLecturer : teaches
+
+    tblPersonStudent ||--o{ tblStudentEnrollment : enrolls
+    tblCourseEdition ||--o{ tblStudentEnrollment : contains
+
+    tblStudentEnrollment ||--o{ tblGrade : receives
+    tblCourseEditionGradeComponent ||--o{ tblGrade : evaluates
+
+    tblStudentEnrollment ||--|| tblEnrollmentResult : result
+
+    tblPersonStudent ||--o{ tblPayment : pays
+
+    tblClass ||--o{ tblSchedule : scheduled
+    tblRoom ||--o{ tblSchedule : hosted
+    tblTimeSlot ||--o{ tblSchedule : slot
+    tblDayOfWeek ||--o{ tblSchedule : occurs
+
+    %% =========================
+    %% TRIGGERS
+    %% =========================
+
+    trg_RoomConflict {
+        AFTER INSERT_UPDATE
+        "Prevents room conflicts"
+    }
+
+    trg_LecturerScheduleConflict {
+        AFTER INSERT_UPDATE
+        "Prevents lecturer overlap"
+    }
+
+    trg_GroupScheduleConflict {
+        AFTER INSERT_UPDATE
+        "Prevents group overlap"
+    }
+
+    trg_MaxStudentsReached {
+        AFTER INSERT
+        "Checks class capacity"
+    }
+
+    trg_DuplicatePassedCourse {
+        AFTER INSERT
+        "Blocks passed course reenrollment"
+    }
+
+    trg_GradeExceedsComponentMaximum {
+        AFTER INSERT_UPDATE
+        "Checks grade max value"
+    }
+
+    trg_FinalCourseStatus {
+        AFTER INSERT_UPDATE
+        "Calculates pass/fail status"
+    }
+
+    trg_PaymentAudit {
+        AFTER I_U_D
+        "Logs payment operations"
+    }
+
+    trg_SemesterDateOverlap {
+        AFTER INSERT_UPDATE
+        "Prevents semester overlap"
+    }
+
+    trg_TimeSlotOverlap {
+        AFTER INSERT_UPDATE
+        "Prevents slot overlap"
+    }
+
+    trg_GenerateStudentEmail {
+        AFTER INSERT
+        "Generates student email"
+    }
+
+    trg_StudentStatusCleanup {
+        AFTER UPDATE
+        "Removes inactive student schedules"
+    }
+
+    trg_ComputerRequiresComponents {
+        AFTER INSERT
+        "Validates required components"
+    }
+
+    %% =========================
+    %% TRIGGER CONNECTIONS
+    %% =========================
+
+    tblSchedule ||--|| trg_RoomConflict : fires
+    tblSchedule ||--|| trg_LecturerScheduleConflict : fires
+    tblSchedule ||--|| trg_GroupScheduleConflict : fires
+
+    tblStudentEnrollment ||--|| trg_MaxStudentsReached : fires
+    tblStudentEnrollment ||--|| trg_DuplicatePassedCourse : fires
+
+    tblGrade ||--|| trg_GradeExceedsComponentMaximum : fires
+    tblGrade ||--|| trg_FinalCourseStatus : fires
+
+    tblPayment ||--|| trg_PaymentAudit : fires
+
+    tblSemester ||--|| trg_SemesterDateOverlap : fires
+
+    tblTimeSlot ||--|| trg_TimeSlotOverlap : fires
+
+    tblPersonStudent ||--|| trg_GenerateStudentEmail : fires
+
+    tblPerson ||--|| trg_StudentStatusCleanup : fires
+
+    tblComputer ||--|| trg_ComputerRequiresComponents : fires
